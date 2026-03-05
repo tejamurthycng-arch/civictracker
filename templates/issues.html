@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>View Issues</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+padding:40px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#3498db;
+color:white;
+}
+
+img{
+width:100px;
+border-radius:6px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Reported Issues</h2>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Description</th>
+<th>Location</th>
+<th>Image</th>
+<th>Status</th>
+</tr>
+
+{% for issue in issues %}
+
+<tr>
+
+<td>{{issue[0]}}</td>
+<td>{{issue[1]}}</td>
+<td>{{issue[2]}}</td>
+<td>{{issue[3]}}</td>
+
+<td>
+{% if issue[4] %}
+<img src="/uploads/{{issue[4]}}">
+{% endif %}
+</td>
+
+<td>{{issue[5]}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</body>
+</html>

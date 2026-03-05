@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Issue Heatmap</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#ff9966,#ff5e62);
+padding:40px;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+#map{
+height:500px;
+border-radius:10px;
+}
+
+#search{
+width:300px;
+padding:8px;
+margin-bottom:10px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Issue Heatmap</h2>
+
+<input id="search" placeholder="Search location and press Enter">
+
+<div id="map"></div>
+
+</div>
+
+
+<!-- Safely pass Flask issues data -->
+
+<script id="issues-data" type="application/json">
+{{ issues | tojson }}
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+
+<script>
+
+// Create map
+
+let map = L.map('map').setView([12.9716,77.5946],12);
+
+// Map tiles
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+
+// Get issues safely
+
+const issues = JSON.parse(
+document.getElementById("issues-data").textContent
+);
+
+
+// Prepare heatmap data
+
+let heatData = [];
+
+issues.forEach(function(issue){
+
+if(issue[3]){
+
+let coords = issue[3].split(",");
+
+if(coords.length === 2){
+
+let lat = parseFloat(coords[0]);
+let lng = parseFloat(coords[1]);
+
+if(!isNaN(lat) && !isNaN(lng)){
+
+heatData.push([lat,lng,1]);
+
+}
+
+}
+
+}
+
+});
+
+
+// Add heatmap
+
+L.heatLayer(heatData,{
+radius:25,
+blur:20
+}).addTo(map);
+
+
+
+// SEARCH LOCATION
+
+document.getElementById("search").addEventListener("keypress",function(e){
+
+if(e.key === "Enter"){
+
+let query = this.value;
+
+fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+if(data.length>0){
+
+let lat = data[0].lat;
+let lon = data[0].lon;
+
+map.setView([lat,lon],15);
+
+}
+
+});
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

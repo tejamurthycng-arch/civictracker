@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Report Issue</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+width:500px;
+box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+padding:10px 15px;
+border:none;
+background:#3498db;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+.voice{
+background:#2ecc71;
+}
+
+#map{
+height:350px;
+margin-top:10px;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Report Public Issue</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+<input type="text" name="title" placeholder="Issue Title" required>
+
+<textarea id="description" name="description" placeholder="Describe the issue"></textarea>
+
+<button type="button" class="voice" onclick="startVoice()">🎤 Voice Description</button>
+
+<input id="location" name="location" placeholder="Selected Location" readonly>
+
+<input type="text" id="searchBox" placeholder="Search location">
+
+<div id="map"></div>
+
+<input type="file" name="image">
+
+<br><br>
+
+<button type="submit">Submit Issue</button>
+
+</form>
+
+</div>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+let map = L.map('map').setView([12.9716,77.5946],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+let marker;
+
+map.on('click',function(e){
+
+let lat = e.latlng.lat;
+let lng = e.latlng.lng;
+
+document.getElementById("location").value = lat + "," + lng;
+
+if(marker){
+map.removeLayer(marker);
+}
+
+marker = L.marker([lat,lng]).addTo(map);
+
+});
+
+function startVoice(){
+
+if (!('webkitSpeechRecognition' in window)){
+alert("Voice recognition not supported");
+return;
+}
+
+const recognition = new webkitSpeechRecognition();
+
+recognition.onresult = function(event){
+
+document.getElementById("description").value =
+event.results[0][0].transcript;
+
+};
+
+recognition.start();
+
+}
+
+</script>
+
+</body>
+</html>
